@@ -1,0 +1,13 @@
+# R8 Keep Rules for MANTU JEWELLERS
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+
+# Kotlinx Serialization
+-keepclassmembers class kotlinx.serialization.json.** { *; }
+-keep,includedescriptorclasses class com.mantujewellers.billing.backup.**$$serializer { *; }
+-keepclassmembers class com.mantujewellers.billing.backup.** {
+    *** Companion;
+}
+
+# Room
+-keep class * extends androidx.room.RoomDatabase
+-dontwarn androidx.room.paging.**

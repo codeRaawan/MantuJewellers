@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{billTitle}} - {{billNumber}}</title>
+<style>
+  @font-face {
+    font-family: 'NotoSansDevanagari';
+    src: url('file:///android_asset/fonts/NotoSansDevanagari.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+  }
+
+  @page {
+    size: {{pageSizeCss}};
+    margin: {{pageMarginCss}};
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #FFFDF7;
+    color: #2B1608;
+    font-family: 'NotoSansDevanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .invoice-container {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    background: #FFFDF7;
+    border: 1.5px solid #C9A227;
+    padding: 0;
+  }
+
+  .cancelled-watermark {
+    position: fixed;
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-32deg);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 64px;
+    font-weight: 900;
+    letter-spacing: 8px;
+    color: rgba(179, 38, 30, 0.22);
+    border: 5px solid rgba(179, 38, 30, 0.25);
+    padding: 10px 28px;
+    border-radius: 8px;
+    text-transform: uppercase;
+    pointer-events: none;
+    z-index: 999;
+    white-space: nowrap;
+  }
+  body.paper-a5 .cancelled-watermark { font-size: 46px; padding: 8px 20px; }
+  body.paper-thermal .cancelled-watermark {
+    font-size: 26px;
+    letter-spacing: 4px;
+    color: rgba(0, 0, 0, 0.22);
+    border: 3px solid rgba(0, 0, 0, 0.25);
+    padding: 4px 12px;
+  }
+  .cancelled-banner {
+    background: #FDECEA;
+    color: #B3261E;
+    border-bottom: 1.5px solid #B3261E;
+    text-align: center;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 5px 10px;
+  }
+
+  /* SECTION 1 — HEADER BAND */
+  .header-band {
+    background: linear-gradient(135deg, #4A0E18 0%, #7A1E2B 100%);
+    color: #FFFDF7;
+    text-align: center;
+    padding: 18px 16px 14px 16px;
+    border-bottom: 3px solid #C9A227;
+  }
+
+  .shop-name {
+    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: #E9C767;
+    margin: 0 0 4px 0;
+    text-transform: uppercase;
+  }
+
+  .shop-address {
+    font-size: 10.5px;
+    letter-spacing: 0.6px;
+    color: #FFF8EC;
+    margin: 0 0 3px 0;
+  }
+
+  .shop-gstin {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    color: #E9C767;
+    margin: 0;
+  }
+
+  /* SECTION 2 — BILL TITLE */
+  .bill-title-bar {
+    text-align: center;
+    padding: 8px 12px;
+    border-bottom: 1px solid #E9C767;
+    background: #FFFDF7;
+  }
+
+  .bill-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #4A0E18;
+    margin: 0;
+    text-transform: uppercase;
+  }
+
+  /* SECTION 3 — META BAND */
+  .meta-band {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    background: #FFF8EC;
+    padding: 10px 14px;
+    border-bottom: 1.5px solid #C9A227;
+    gap: 16px;
+  }
+
+  .meta-col-left {
+    flex: 1;
+    text-align: left;
+  }
+
+  .meta-col-right {
+    flex: 1.3;
+    text-align: right;
+  }
+
+  .meta-line {
+    margin: 2px 0;
+    font-size: 11.5px;
+    color: #2B1608;
+  }
+
+  .meta-label {
+    font-weight: 700;
+    color: #4A0E18;
+  }
+
+  /* SECTION 4 — ITEM TABLE */
+  .table-wrap {
+    padding: 12px 14px 6px 14px;
+  }
+
+  table.items-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1.5px solid #C9A227;
+    font-size: 11px;
+  }
+
+  table.items-table thead {
+    background: #4A0E18;
+    color: #E9C767;
+  }
+
+  table.items-table th {
+    padding: 7px 6px;
+    font-weight: 700;
+    border: 1px solid #C9A227;
+    text-align: right;
+    font-size: 10.5px;
+    letter-spacing: 0.3px;
+  }
+
+  table.items-table th.col-idx,
+  table.items-table td.col-idx {
+    text-align: center;
+    width: 28px;
+  }
+
+  table.items-table th.col-item,
+  table.items-table td.col-item {
+    text-align: left;
+  }
+
+  table.items-table th.col-purity,
+  table.items-table td.col-purity {
+    text-align: center;
+  }
+
+  table.items-table td {
+    padding: 7px 6px;
+    border: 1px solid #E9C767;
+    text-align: right;
+    vertical-align: top;
+    color: #2B1608;
+  }
+
+  table.items-table tbody tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .item-sub {
+    display: block;
+    font-size: 9.5px;
+    color: #5C3A21;
+    margin-top: 2px;
+  }
+
+  .weight-summary {
+    margin-top: 6px;
+    font-size: 10.5px;
+    color: #4A0E18;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  /* SECTION 5 — TOTALS BLOCK */
+  .totals-section {
+    padding: 6px 14px 10px 14px;
+    display: flex;
+    justify-content: flex-end;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .totals-box {
+    width: 45%;
+    min-width: 240px;
+    border: 1px solid #C9A227;
+    background: #FFFDF7;
+  }
+
+  .totals-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 10px;
+    border-bottom: 1px solid #F3E5B8;
+    font-size: 11px;
+  }
+
+  .totals-row.gst-group {
+    background: #FFF8EC;
+    font-size: 10px;
+    color: #4A0E18;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .gst-subline {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .totals-row.strong {
+    font-weight: 700;
+    color: #4A0E18;
+    border-top: 1px solid #C9A227;
+  }
+
+  .grand-total-panel {
+    background: #4A0E18;
+    color: #E9C767;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 10px;
+  }
+
+  .grand-total-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .grand-total-value {
+    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: #E9C767;
+  }
+
+  /* SECTION 6 — AMOUNT IN WORDS */
+  .words-band {
+    margin: 0 14px 8px 14px;
+    padding: 7px 10px;
+    background: #FFF8EC;
+    border: 1px solid #E9C767;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-size: 11.5px;
+    color: #2B1608;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .words-label {
+    font-weight: 700;
+    font-style: normal;
+    color: #4A0E18;
+  }
+
+  /* SECTION 7 — PAYMENT */
+  .payment-band {
+    margin: 0 14px 12px 14px;
+    padding: 7px 10px;
+    border: 1px solid #E9C767;
+    font-size: 11px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .balance-due {
+    margin-top: 3px;
+    font-weight: 700;
+    color: #7A1E2B;
+    font-size: 12px;
+  }
+
+  /* SECTION 8 — FOOTER */
+  .footer-band {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 16px 14px 14px 14px;
+    border-top: 1px solid #E9C767;
+    border-bottom: 3px solid #C9A227;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .footer-left {
+    font-size: 11px;
+    color: #4A0E18;
+    font-weight: 600;
+  }
+
+  .footer-right {
+    text-align: right;
+    font-size: 11px;
+    color: #2B1608;
+  }
+
+  .sig-space {
+    height: 36px;
+  }
+
+  .for-shop {
+    font-weight: 700;
+    color: #4A0E18;
+  }
+
+  /* A5 PROPORTIONAL SCALING */
+  body.paper-a5 {
+    font-size: 10px;
+  }
+  body.paper-a5 .shop-name {
+    font-size: 20px;
+    letter-spacing: 2px;
+  }
+  body.paper-a5 table.items-table {
+    font-size: 9.5px;
+  }
+  body.paper-a5 table.items-table th,
+  body.paper-a5 table.items-table td {
+    padding: 4px 3px;
+  }
+  body.paper-a5 .totals-box {
+    width: 55%;
+    min-width: 190px;
+  }
+  body.paper-a5 .grand-total-value {
+    font-size: 15px;
+  }
+
+  /* THERMAL 80MM — SINGLE COLUMN, BLACK & WHITE */
+  body.paper-thermal {
+    background: #FFFFFF;
+    color: #000000;
+    font-size: 11px;
+  }
+  body.paper-thermal .invoice-container {
+    background: #FFFFFF;
+    border: none;
+  }
+  body.paper-thermal .header-band {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    border-bottom: 1.5px dashed #000000;
+    padding: 6px 4px;
+  }
+  body.paper-thermal .shop-name {
+    color: #000000;
+    font-size: 18px;
+    letter-spacing: 1.5px;
+  }
+  body.paper-thermal .shop-address,
+  body.paper-thermal .shop-gstin {
+    color: #000000;
+    font-size: 10px;
+  }
+  body.paper-thermal .bill-title-bar {
+    background: #FFFFFF;
+    border-bottom: 1px dashed #000000;
+    padding: 4px;
+  }
+  body.paper-thermal .bill-title {
+    color: #000000;
+    font-size: 12px;
+  }
+  body.paper-thermal .meta-band {
+    background: #FFFFFF;
+    border-bottom: 1px dashed #000000;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 4px;
+  }
+  body.paper-thermal .meta-col-right {
+    text-align: left;
+  }
+  body.paper-thermal .meta-label {
+    color: #000000;
+  }
+  body.paper-thermal .table-wrap {
+    padding: 6px 2px;
+  }
+  body.paper-thermal table.items-table {
+    border: 1px solid #000000;
+    font-size: 9px;
+  }
+  body.paper-thermal table.items-table thead {
+    background: #FFFFFF;
+    color: #000000;
+  }
+  body.paper-thermal table.items-table th,
+  body.paper-thermal table.items-table td {
+    border: 1px solid #000000;
+    padding: 3px 2px;
+    color: #000000;
+  }
+  body.paper-thermal .weight-summary {
+    color: #000000;
+    font-size: 9.5px;
+  }
+  body.paper-thermal .totals-section {
+    padding: 4px 2px;
+  }
+  body.paper-thermal .totals-box {
+    width: 100%;
+    min-width: 100%;
+    border: 1px solid #000000;
+    background: #FFFFFF;
+  }
+  body.paper-thermal .totals-row {
+    border-bottom: 1px dashed #000000;
+  }
+  body.paper-thermal .totals-row.gst-group,
+  body.paper-thermal .totals-row.strong {
+    background: #FFFFFF;
+    color: #000000;
+  }
+  body.paper-thermal .grand-total-panel {
+    background: #000000;
+    color: #FFFFFF;
+    padding: 8px 6px;
+  }
+  body.paper-thermal .grand-total-value {
+    color: #FFFFFF;
+    font-size: 20px;
+  }
+  body.paper-thermal .words-band,
+  body.paper-thermal .payment-band {
+    margin: 4px 2px;
+    background: #FFFFFF;
+    border: 1px dashed #000000;
+    color: #000000;
+  }
+  body.paper-thermal .words-label,
+  body.paper-thermal .balance-due,
+  body.paper-thermal .footer-left,
+  body.paper-thermal .for-shop {
+    color: #000000;
+  }
+  body.paper-thermal .footer-band {
+    border-top: 1px dashed #000000;
+    border-bottom: 1.5px solid #000000;
+    padding: 8px 4px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  body.paper-thermal .footer-right {
+    text-align: left;
+  }
+</style>
+</head>
+<body class="{{paperBodyClass}}">
+  <div class="invoice-container">
+    {{cancelledWatermark}}
+    <!-- SECTION 1: HEADER BAND -->
+    <div class="header-band">
+      <div class="shop-name">{{shopName}}</div>
+      <div class="shop-address">{{shopAddress}}</div>
+      <div class="shop-gstin">GSTIN: {{gstin}}{{shopMobileSegment}}</div>
+    </div>
+
+    <!-- SECTION 2: BILL TITLE -->
+    <div class="bill-title-bar">
+      <div class="bill-title">{{billTitle}}</div>
+    </div>
+    {{cancelledBanner}}
+
+    <!-- SECTION 3: META BAND -->
+    <div class="meta-band">
+      <div class="meta-col-left">
+        <div class="meta-line"><span class="meta-label">Bill No.:</span> {{billNumber}}</div>
+        <div class="meta-line"><span class="meta-label">Date:</span> {{billDate}}</div>
+      </div>
+      <div class="meta-col-right">
+        <div class="meta-line"><span class="meta-label">Customer:</span> {{customerName}}</div>
+        {{customerMobileRow}}
+        {{customerAddressRow}}
+      </div>
+    </div>
+
+    <!-- SECTION 4: ITEM TABLE -->
+    <div class="table-wrap">
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th class="col-idx">#</th>
+            <th class="col-item">Item</th>
+            <th class="col-purity">Purity</th>
+            <th>Gross Wt (g)</th>
+            <th>Less (g)</th>
+            <th>Net Wt (g)</th>
+            <th>Rate/g (Rs)</th>
+            <th>Making (Rs)</th>
+            <th>Amount (Rs)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{items}}
+        </tbody>
+      </table>
+      <div class="weight-summary">
+        Total Gross Wt: {{totalGrossWeight}} g &nbsp;|&nbsp; Less Wt: {{totalLessWeight}} g &nbsp;|&nbsp; Total Net Wt: {{totalNetWeight}} g
+      </div>
+    </div>
+
+    <!-- SECTION 5: TOTALS BLOCK -->
+    <div class="totals-section">
+      <div class="totals-box">
+        <div class="totals-row">
+          <span>Subtotal</span>
+          <span>{{subtotal}}</span>
+        </div>
+        {{discountRow}}
+        {{gstBreakupRows}}
+        {{totalGstRow}}
+        {{exchangeRow}}
+        {{roundOffRow}}
+        <div class="grand-total-panel">
+          <span class="grand-total-label">GRAND TOTAL</span>
+          <span class="grand-total-value">{{grandTotal}}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 6: AMOUNT IN WORDS -->
+    <div class="words-band">
+      <span class="words-label">Amount in Words:</span> {{amountInWords}}
+    </div>
+
+    <!-- SECTION 7: PAYMENT -->
+    <div class="payment-band">
+      {{payments}}
+      {{balanceDue}}
+    </div>
+
+    <!-- SECTION 8: FOOTER -->
+    <div class="footer-band">
+      <div class="footer-left">Thank You! Please visit again.</div>
+      <div class="footer-right">
+        <div class="for-shop">For {{shopName}}</div>
+        <div class="sig-space"></div>
+        <div>Authorised Signatory</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

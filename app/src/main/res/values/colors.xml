@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="dark_maroon">#FF4A0E18</color>
+    <color name="light_maroon">#FF7A1E2B</color>
+    <color name="gold">#FFC9A227</color>
+    <color name="light_gold">#FFE9C767</color>
+    <color name="cream_bg">#FFFFF8EC</color>
+    <color name="ivory_card">#FFFFFDF7</color>
+    <color name="body_text">#FF2B1608</color>
+    <color name="success_green">#FF1E7A3C</color>
+</resources>

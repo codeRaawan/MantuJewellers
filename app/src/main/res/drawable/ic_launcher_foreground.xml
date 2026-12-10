@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Diamond-inspired decorative crest at top -->
+    <path
+        android:fillColor="#E9C767"
+        android:pathData="M54,24 L60,30 L54,36 L48,30 Z" />
+    <!-- M letterform in gold -->
+    <path
+        android:fillColor="#E9C767"
+        android:pathData="M28,72 L28,42 L34,42 L43,58 L52,42 L58,42 L58,72 L52,72 L52,53 L44.5,66 L41.5,66 L34,53 L34,72 Z" />
+    <!-- J letterform in gold -->
+    <path
+        android:fillColor="#C9A227"
+        android:pathData="M65,42 L78,42 L78,47 L74,47 L74,63 C74,69 70,73 64,73 C60,73 58,71.5 58,71.5 L59.5,66.5 C59.5,66.5 61.5,67.5 63.8,67.5 C66.8,67.5 68.5,65.5 68.5,62.5 L68.5,47 L65,47 Z" />
+</vector>
